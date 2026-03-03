@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Barra">
+    <meta name="theme-color" content="#0a0a0f">
+    <title>Reporte de Barra</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --surface: #13131a;
+            --surface2: #1c1c27;
+            --border: rgba(255,255,255,0.07);
+            --accent: #6c63ff;
+            --accent2: #ff6584;
+            --accent3: #43e97b;
+            --text: #f0f0f8;
+            --muted: #6b6b80;
+            --pill: #1e1e2e;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding-bottom: 130px;
+            overscroll-behavior: none;
+        }
+
+        /* HEADER */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(10,10,15,0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 20px 12px;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .logo {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 20px;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #6c63ff, #ff6584);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .badge-count {
+            background: var(--accent);
+            color: white;
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: none;
+        }
+        .badge-count.visible { display: block; }
+
+        /* SEARCH */
+        .search-wrap {
+            position: relative;
+        }
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+            color: var(--muted);
+            pointer-events: none;
+        }
+        .search-input {
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 16px 12px 42px;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .search-input::placeholder { color: var(--muted); }
+        .search-input:focus { border-color: var(--accent); }
+
+        /* SECTIONS */
+        .section-label {
+            font-family: 'Syne', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--muted);
+            padding: 20px 20px 8px;
+        }
+
+        /* PRODUCT LIST */
+        .lista {
+            padding: 0 12px;
+        }
+
+        .producto {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 12px;
+            margin-bottom: 4px;
+            border-radius: 14px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            transition: border-color 0.2s, background 0.2s;
+            animation: slideIn 0.3s ease both;
+        }
+
+        .producto.activo {
+            background: rgba(108, 99, 255, 0.08);
+            border-color: rgba(108, 99, 255, 0.3);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .nombre {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text);
+            text-transform: capitalize;
+            flex: 1;
+            padding-right: 12px;
+        }
+
+        .controles {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            background: var(--pill);
+            border-radius: 12px;
+            padding: 3px;
+        }
+
+        .btn-ctrl {
+            width: 34px;
+            height: 34px;
+            border: none;
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: manipulation;
+            transition: all 0.15s;
+            color: var(--muted);
+            background: transparent;
+            line-height: 1;
+        }
+
+        .btn-ctrl:active { transform: scale(0.88); }
+
+        .btn-mas {
+            color: var(--accent);
+        }
+        .btn-mas:active { background: rgba(108,99,255,0.2); }
+        .btn-menos:active { background: rgba(255,255,255,0.05); }
+
+        .cantidad {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 16px;
+            min-width: 28px;
+            text-align: center;
+            color: var(--muted);
+            transition: color 0.2s, transform 0.15s;
+        }
+        .cantidad.activo {
+            color: var(--accent);
+        }
+        .cantidad.bump {
+            transform: scale(1.3);
+        }
+
+        /* NOTAS */
+        .seccion-notas {
+            padding: 0 12px 16px;
+        }
+
+        .input-wrap {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 10px;
+            transition: border-color 0.2s;
+        }
+        .input-wrap:focus-within { border-color: var(--accent); }
+
+        .input-label {
+            font-family: 'Syne', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        textarea, input[type="text"] {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 15px;
+            resize: none;
+        }
+        textarea::placeholder, input::placeholder { color: var(--muted); }
+
+        /* WHATSAPP INPUT */
+        .wa-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .wa-flag {
+            font-size: 22px;
+            line-height: 1;
+        }
+        .wa-prefix {
+            font-family: 'Syne', sans-serif;
+            font-weight: 600;
+            color: var(--accent3);
+            font-size: 15px;
+            white-space: nowrap;
+        }
+        .wa-number {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 15px;
+        }
+
+        /* FOOTER */
+        .footer {
+            position: fixed;
+            bottom: 0; left: 0;
+            width: 100%;
+            background: rgba(10,10,15,0.9);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border);
+            padding: 12px 16px;
+            padding-bottom: calc(12px + env(safe-area-inset-bottom));
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .btn-enviar {
+            flex: 1;
+            padding: 16px;
+            background: linear-gradient(135deg, #25d366, #128c7e);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-family: 'Syne', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            touch-action: manipulation;
+            letter-spacing: 0.3px;
+            transition: opacity 0.2s, transform 0.15s;
+        }
+        .btn-enviar:active { opacity: 0.85; transform: scale(0.98); }
+
+        .btn-clear {
+            padding: 16px 18px;
+            background: var(--surface2);
+            color: var(--accent2);
+            border: 1px solid rgba(255,101,132,0.25);
+            border-radius: 14px;
+            font-family: 'Syne', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: opacity 0.2s;
+        }
+        .btn-clear:active { opacity: 0.7; }
+
+        /* EMPTY STATE */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--muted);
+            font-size: 14px;
+            display: none;
+        }
+        .empty-state.visible { display: block; }
+        .empty-icon { font-size: 36px; margin-bottom: 10px; }
+
+        /* RESUMEN FLOTANTE */
+        .resumen {
+            margin: 0 12px 6px;
+            background: rgba(108,99,255,0.1);
+            border: 1px solid rgba(108,99,255,0.2);
+            border-radius: 14px;
+            padding: 12px 16px;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+        .resumen.visible { display: block; }
+        .resumen-titulo {
+            font-family: 'Syne', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--accent);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        .resumen-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .resumen-chip {
+            background: rgba(108,99,255,0.15);
+            border: 1px solid rgba(108,99,255,0.25);
+            border-radius: 8px;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text);
+        }
+        .resumen-chip span { color: var(--accent); font-weight: 700; }
+
+        /* SEPARADOR */
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 8px 20px;
+        }
+
+        /* NO RESULTS */
+        #no-results {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            color: var(--muted);
+        }
+        #no-results.visible { display: block; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="header-top">
+        <div class="logo">📦 Barra</div>
+        <div class="badge-count" id="badge">0 items</div>
+    </div>
+    <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input class="search-input" id="buscador" type="search" placeholder="Buscar producto..." oninput="filtrar(this.value)" autocomplete="off" autocorrect="off" spellcheck="false">
+    </div>
+</div>
+
+<div class="section-label" id="label-productos">Inventario</div>
+
+<div class="resumen" id="resumen">
+    <div class="resumen-titulo">✅ Seleccionados</div>
+    <div class="resumen-items" id="resumen-items"></div>
+</div>
+
+<div class="lista" id="lista-productos"></div>
+<div id="no-results">
+    <div style="font-size:32px;margin-bottom:8px">🔎</div>
+    No se encontró ese producto
+</div>
+
+<div class="divider"></div>
+<div class="section-label">Detalles del reporte</div>
+
+<div class="seccion-notas">
+    <div class="input-wrap">
+        <div class="input-label">📱 Número de WhatsApp destino</div>
+        <div class="wa-input">
+            <span class="wa-flag">🇨🇴</span>
+            <span class="wa-prefix">+57</span>
+            <input class="wa-number" id="numero-wa" type="tel" placeholder="3001234567" maxlength="10">
+        </div>
+    </div>
+
+    <div class="input-wrap">
+        <div class="input-label">👤 Quien reporta</div>
+        <input type="text" id="nombre-reporta" placeholder="Tu nombre completo">
+    </div>
+
+    <div class="input-wrap">
+        <div class="input-label">📝 Observaciones / Novedades</div>
+        <textarea id="observaciones" rows="3" placeholder="Escribe aquí cualquier novedad..."></textarea>
+    </div>
+</div>
+
+<div class="footer">
+    <button class="btn-clear" onclick="limpiar()">Borrar</button>
+    <button class="btn-enviar" onclick="enviar()">Enviar por WhatsApp 📲</button>
+</div>
+
+<script>
+    const productos = [
+        "Balde de crema","Kilos de fresa","Vaso 9 oz","Vaso 10 oz","Vaso 12 oz","Vaso 16 oz",
+        "Tapa domo","Tarrina 12 oz","Tarrina 16 oz","Tarrina 24 oz","Tarrina 32 oz",
+        "Bolsa 3 kilos","Bolsa 5 kilos","Bolsa transparente","Cuchara","Servilletas",
+        "Guante pollo","Amarre metálico","Pitillo grueso","Tarjeta","Galleta oreo",
+        "Galleta sultana","Nuzart","Arequipe","Leche condensada","Salsa de mora",
+        "Chocolate líquido","Salsa de maracuyá","Barquillo","Galleta minichips",
+        "Bizcolata","Chokocrispis","Zucaritas","Flips","Mini brownie","Chocmelos",
+        "Mamut","Chokis","Quimbaya","Quipitos","Burbuja jet","Nutella",
+        "Perlas chocolate crocante","Grageas chocolate de colores","Chocapic",
+        "Helado pequeño x 4000","Tajín","Sirope granadina","Sirope maracuyá",
+        "Sirope mango biche","Yerbabuena","Bolitas explosivas x1000","Soda bretaña",
+        "Ginger","Agua pequeña","Agua grande","Mango maduro","Mango verde",
+        "Limón","Obleas","Bolsa para obleas","Queso","Sticker","Sal","Hielo",
+        "Palillo madera","Limón D1","Durazno lata","Cerezas"
+    ];
+
+    let datos = {};
+    let terminoBusqueda = '';
+
+    function idLimpio(p) {
+        return p.replace(/[^a-zA-Z0-9]/g, '_');
+    }
+
+    function cargar() {
+        const lista = document.getElementById('lista-productos');
+        productos.forEach((p, i) => {
+            datos[p] = 0;
+            const div = document.createElement('div');
+            div.className = 'producto';
+            div.id = 'item-' + idLimpio(p);
+            div.style.animationDelay = (i * 12) + 'ms';
+            const id = idLimpio(p);
+            div.innerHTML = `
+                <span class="nombre">${p}</span>
+                <div class="controles">
+                    <button class="btn-ctrl btn-menos" ontouchstart="" onclick="update('${p}', -1)">−</button>
+                    <span class="cantidad" id="val-${id}">0</span>
+                    <button class="btn-ctrl btn-mas" ontouchstart="" onclick="update('${p}', 1)">+</button>
+                </div>
+            `;
+            lista.appendChild(div);
+        });
+    }
+
+    function update(p, v) {
+        datos[p] = Math.max(0, (datos[p] || 0) + v);
+        const id = idLimpio(p);
+        const el = document.getElementById('val-' + id);
+        const item = document.getElementById('item-' + id);
+        el.innerText = datos[p];
+
+        if (datos[p] > 0) {
+            el.classList.add('activo');
+            item.classList.add('activo');
+        } else {
+            el.classList.remove('activo');
+            item.classList.remove('activo');
+        }
+
+        // bump animation
+        el.classList.add('bump');
+        setTimeout(() => el.classList.remove('bump'), 150);
+
+        actualizarUI();
+    }
+
+    function actualizarUI() {
+        const activos = productos.filter(p => datos[p] > 0);
+        const badge = document.getElementById('badge');
+        const resumen = document.getElementById('resumen');
+        const resumenItems = document.getElementById('resumen-items');
+
+        if (activos.length > 0) {
+            badge.textContent = activos.length + (activos.length === 1 ? ' item' : ' items');
+            badge.classList.add('visible');
+
+            resumen.classList.add('visible');
+            resumenItems.innerHTML = activos.map(p =>
+                `<div class="resumen-chip">${p} <span>×${datos[p]}</span></div>`
+            ).join('');
+        } else {
+            badge.classList.remove('visible');
+            resumen.classList.remove('visible');
+        }
+    }
+
+    function filtrar(texto) {
+        terminoBusqueda = texto.toLowerCase().trim();
+        let encontrados = 0;
+        productos.forEach(p => {
+            const item = document.getElementById('item-' + idLimpio(p));
+            if (!item) return;
+            const coincide = p.toLowerCase().includes(terminoBusqueda);
+            item.style.display = coincide ? 'flex' : 'none';
+            if (coincide) encontrados++;
+        });
+
+        const noResults = document.getElementById('no-results');
+        const labelProductos = document.getElementById('label-productos');
+        noResults.classList.toggle('visible', encontrados === 0 && terminoBusqueda !== '');
+        labelProductos.textContent = terminoBusqueda
+            ? `${encontrados} resultado${encontrados !== 1 ? 's' : ''}`
+            : 'Inventario';
+    }
+
+    function limpiar() {
+        if (!confirm('¿Limpiar todo el reporte?')) return;
+        productos.forEach(p => {
+            datos[p] = 0;
+            const id = idLimpio(p);
+            const el = document.getElementById('val-' + id);
+            const item = document.getElementById('item-' + id);
+            if (el) { el.innerText = 0; el.classList.remove('activo'); }
+            if (item) item.classList.remove('activo');
+        });
+        document.getElementById('observaciones').value = '';
+        document.getElementById('nombre-reporta').value = '';
+        document.getElementById('numero-wa').value = '';
+        document.getElementById('buscador').value = '';
+        filtrar('');
+        actualizarUI();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function enviar() {
+        const numero = document.getElementById('numero-wa').value.trim().replace(/\D/g,'');
+        const nombre = document.getElementById('nombre-reporta').value.trim();
+        const obs = document.getElementById('observaciones').value.trim();
+
+        if (!numero || numero.length < 7) {
+            alert('Por favor ingresa un número de WhatsApp válido');
+            document.getElementById('numero-wa').focus();
+            return;
+        }
+
+        const activos = productos.filter(p => datos[p] > 0);
+
+        if (activos.length === 0 && !obs) {
+            alert('No hay datos para enviar. Agrega cantidades o una observación.');
+            return;
+        }
+
+        const hoy = new Date().toLocaleDateString('es-CO', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+        let texto = `*📦 REPORTE DE BARRA*%0A`;
+        texto += `_${hoy}_`;
+        if (nombre) texto += `%0A👤 *${nombre}*`;
+        texto += `%0A${'─'.repeat(25)}%0A%0A`;
+
+        if (activos.length > 0) {
+            texto += `*INVENTARIO:*%0A`;
+            activos.forEach(p => {
+                texto += `  • ${p}: *${datos[p]}*%0A`;
+            });
+        }
+
+        if (obs) {
+            texto += `%0A📝 *Observaciones:*%0A${obs.replace(/\n/g, '%0A')}`;
+        }
+
+        const fullNumber = '57' + numero;
+        window.open(`https://wa.me/${fullNumber}?text=${texto}`, '_blank');
+    }
+
+    // PWA Service Worker
+    if ('serviceWorker' in navigator) {
+        const swCode = `
+            const CACHE = 'barra-v1';
+            self.addEventListener('install', e => {
+                e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/'])));
+            });
+            self.addEventListener('fetch', e => {
+                e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+            });
+        `;
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+    }
+
+    cargar();
+</script>
+</body>
+</html>
